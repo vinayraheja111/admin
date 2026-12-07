@@ -1,0 +1,94 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Admin\BranchController;
+use App\Http\Controllers\Admin\OwnerController;
+use App\Http\Controllers\Admin\StateController;
+use App\Http\Controllers\Admin\CityController;
+use App\Http\Controllers\Admin\DeliveryPartnerController;
+use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
+use App\Http\Controllers\Owner\BranchController as OwnerBranchController;
+use App\Http\Controllers\Owner\CategoryController;
+use App\Http\Controllers\Owner\MenuItemController;
+use App\Http\Controllers\Owner\ProfileController;
+use App\Http\Controllers\Owner\OrderController;
+use App\Http\Controllers\Owner\PaymentController;
+use App\Http\Controllers\Owner\ReportController;
+use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
+use App\Http\Controllers\Customer\DashboardController;
+use App\Http\Controllers\Customer\HomeController;
+
+
+
+Route::middleware('guest')->group(function () {
+    Route::get('/', [LoginController::class, 'index'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+});
+
+Route::middleware('auth')->group(function () {
+        Route::get('/admin/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('admin.dashboard');
+
+    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
+        Route::resource('branches', BranchController::class);
+        Route::resource('owners', OwnerController::class);
+        Route::resource('states', StateController::class);
+        Route::resource('cities', CityController::class);
+        Route::get('states/{state}/cities', [CityController::class, 'getByState'])->name('states.cities');
+        Route::resource('delivery-partners', DeliveryPartnerController::class)->except(['show']);
+    });
+
+    Route::prefix('owner')->name('owner.')->middleware(['auth', 'can:access-owner'])->group(function () {
+        Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/branches', [OwnerBranchController::class, 'index'])->name('branches.index');
+        Route::resource('categories', CategoryController::class)->except(['show']);
+        Route::resource('menu-items', MenuItemController::class)->except(['show']);
+        Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order}/accept', [OrderController::class, 'accept'])->name('orders.accept');
+        Route::post('/orders/{order}/reject', [OrderController::class, 'reject'])->name('orders.reject');
+        Route::put('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+        Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    });
+
+        Route::get('/delivery/dashboard', function () {
+            return view('delivery.dashboard');
+        })->name('delivery.dashboard');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+});
+
+// Customer Authentication
+    Route::prefix('customer')->name('customer.')->group(function () {
+        Route::get('/', [HomeController::class, 'index'])->name('home');
+        Route::middleware('guest')->group(function () {
+            Route::get('/login', [CustomerAuthController::class, 'showLogin'])
+                ->name('login');
+
+            Route::post('/login', [CustomerAuthController::class, 'login'])
+                ->name('login.submit');
+
+            Route::get('/register', [CustomerAuthController::class, 'showRegister'])
+                ->name('register');
+
+            Route::post('/register', [CustomerAuthController::class, 'register'])
+                ->name('register.store');
+        });
+
+        // Authenticated Customer Routes
+        Route::middleware('auth')->group(function () {
+            Route::get('/dashboard', [DashboardController::class, 'index'])
+                ->name('dashboard');
+
+            Route::post('/logout', [CustomerAuthController::class, 'logout'])
+                ->name('logout');
+        });
+
+    });
+
