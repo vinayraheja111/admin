@@ -24,6 +24,8 @@ use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
 use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Delivery\DashboardController as DeliveryDashboardController;
+use App\Http\Controllers\Customer\CartController;
+use App\Http\Controllers\Customer\MenuController;
 
 
 
@@ -88,29 +90,27 @@ Route::middleware('auth')->group(function () {
 
 // Customer Authentication
     Route::prefix('customer')->name('customer.')->group(function () {
-        Route::get('/', [HomeController::class, 'index'])->name('home');
-        Route::middleware('guest')->group(function () {
-            Route::get('/login', [CustomerAuthController::class, 'showLogin'])
-                ->name('login');
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/menu', [MenuController::class, 'index'])->name('menu');
+    Route::get('/cart', [CartController::class, 'index'])->name('cart');
+    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('/cart/update', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
 
-            Route::post('/login', [CustomerAuthController::class, 'login'])
-                ->name('login.submit');
-
-            Route::get('/register', [CustomerAuthController::class, 'showRegister'])
-                ->name('register');
-
-            Route::post('/register', [CustomerAuthController::class, 'register'])
-                ->name('register.store');
-        });
-
-        // Authenticated Customer Routes
-        Route::middleware('auth')->group(function () {
-            Route::get('/dashboard', [DashboardController::class, 'index'])
-                ->name('dashboard');
-
-            Route::post('/logout', [CustomerAuthController::class, 'logout'])
-                ->name('logout');
-        });
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.submit');
+        Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+        Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.store');
+    });
+    // Checkout login ke baad hi accessible hoga
+    Route::middleware('auth')->group(function () {
+        Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+        Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('checkout.place');
+        Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders');
+        Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
 
     });
+});
 
