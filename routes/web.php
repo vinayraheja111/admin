@@ -7,6 +7,11 @@ use App\Http\Controllers\Admin\OwnerController;
 use App\Http\Controllers\Admin\StateController;
 use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\DeliveryPartnerController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\BranchController as OwnerBranchController;
 use App\Http\Controllers\Owner\CategoryController;
@@ -18,6 +23,7 @@ use App\Http\Controllers\Owner\ReportController;
 use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
 use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\HomeController;
+use App\Http\Controllers\Delivery\DashboardController as DeliveryDashboardController;
 
 
 
@@ -38,6 +44,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('cities', CityController::class);
         Route::get('states/{state}/cities', [CityController::class, 'getByState'])->name('states.cities');
         Route::resource('delivery-partners', DeliveryPartnerController::class)->except(['show']);
+        Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
+        Route::resource('payments', AdminPaymentController::class)->only(['index', 'show']);
+        Route::resource('customers', AdminCustomerController::class)->only(['index', 'show']);
+        Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     });
 
     Route::prefix('owner')->name('owner.')->middleware(['auth', 'can:access-owner'])->group(function () {
@@ -58,9 +69,20 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     });
 
-        Route::get('/delivery/dashboard', function () {
-            return view('delivery.dashboard');
-        })->name('delivery.dashboard');
+    Route::prefix('delivery')->name('delivery.')->middleware('auth')->group(function () {
+        Route::get('/dashboard', [DeliveryDashboardController::class,'index'])->name('dashboard');
+        Route::patch('/availability', [DeliveryDashboardController::class,'toggleAvailability'])->name('availability.toggle');
+        Route::get('/assignments', [DeliveryDashboardController::class,'assignments'])->name('assignments');
+        Route::post('/assignments/{id}/accept', [DeliveryDashboardController::class,'acceptAssignment'])->name('assignments.accept');
+        Route::post('/assignments/{id}/reject', [DeliveryDashboardController::class,'rejectAssignment'])->name('assignments.reject');
+        Route::get('/my-deliveries', [DeliveryDashboardController::class,'myDeliveries'])->name('deliveries.index');
+        Route::patch('/my-deliveries/{id}/status', [DeliveryDashboardController::class,'updateDeliveryStatus'])->name('deliveries.status');
+        Route::get('/history', [DeliveryDashboardController::class, 'history'])->name('history');
+        Route::get('/earnings', [DeliveryDashboardController::class, 'earnings'])->name('earnings');
+        Route::get('/profile', [DeliveryDashboardController::class, 'profile'])->name('profile');
+        Route::put('/profile', [DeliveryDashboardController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/update-location', [DeliveryDashboardController::class, 'updateLocation'])->name('location.update');
+    });
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
