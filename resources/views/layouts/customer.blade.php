@@ -270,7 +270,14 @@
                     </a>
                 </li>
 
+                 <li class="nav-item">
+                     <a href="{{ route('customer.orders') }}" class="nav-link">
+                        <i class="bi bi-bag-check"></i> My Orders
+                    </a>
+                 </li>
+
                 <li class="nav-item">
+
                     <a href="{{ route('customer.cart') }}"
                        class="btn btn-outline-warning position-relative">
 
@@ -301,7 +308,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <form action="{{ route('customer.logout') }}" method="POST">
+                        <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button class="btn btn-outline-danger btn-sm">
                                 Logout
