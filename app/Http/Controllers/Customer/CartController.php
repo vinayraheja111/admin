@@ -9,22 +9,28 @@ use Illuminate\Http\Request;
 class CartController extends Controller
 {
     // Cart page
+    
     public function index()
     {
         $cart = session()->get('cart', []);
 
-        $subtotal = collect($cart)->sum(function ($item) {
+        // Branch ID ko cart items se alag rakho
+        $items = collect($cart)->except('_branch_id');
+
+        $subtotal = $items->sum(function ($item) {
             return $item['price'] * $item['quantity'];
         });
 
-        $totalItems = collect($cart)->sum('quantity');
+        $totalItems = $items->sum('quantity');
 
         return view('customer.cart', compact(
             'cart',
+            'items',
             'subtotal',
             'totalItems'
         ));
     }
+
 
     // Add item to cart
     public function add(Request $request)

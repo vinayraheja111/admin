@@ -130,7 +130,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="fw-bold mb-0">Our Delicious Food</h4>
 
-        <a href="{{ route('customer.cart') }}"
+       <a href="{{ route('customer.cart') }}"
            class="btn btn-outline-warning">
             <i class="bi bi-cart3"></i> View Cart
         </a>

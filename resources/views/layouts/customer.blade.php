@@ -271,10 +271,25 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-cart3"></i> Cart
+                    <a href="{{ route('customer.cart') }}"
+                       class="btn btn-outline-warning position-relative">
+
+                        <i class="bi bi-cart3"></i> My Cart
+
+                        @php
+                            $cartCount = collect(session('cart', []))
+                                ->reject(fn($item, $key) => $key === '_branch_id')
+                                ->sum('quantity');
+                        @endphp
+
+                        @if($cartCount > 0)
+                            <span class="badge bg-danger">
+                                {{ $cartCount }}
+                            </span>
+                        @endif
+
                     </a>
-                </li>
+                 </li>
 
                 @if(Auth::check() && Auth::user()->role === 'customer')
 
