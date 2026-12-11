@@ -7,6 +7,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Services\DeliveryAssignmentService;
 
 class OrderController extends Controller
 {
@@ -59,20 +60,45 @@ class OrderController extends Controller
         return view('owner.orders.show', compact('order'));
     }
 
-    public function accept(Order $order)
+    public function accept(Order $order,DeliveryAssignmentService $assignmentService) 
     {
         $this->authorizeOwner($order);
 
         if ($order->status !== 'pending') {
-            return back()->with('error', 'Only pending orders can be accepted.');
+            return back()->with(
+                'error',
+                'Only pending orders can be accepted.'
+            );
         }
 
+        // Restaurant order accept karega
         $order->update([
             'status' => 'accepted',
             'accepted_at' => now(),
         ]);
 
-        return back()->with('success', 'Order accepted successfully.');
+        // Pickup order mein delivery partner ki zaroorat nahi
+        if ($order->order_type === 'pickup') {
+            return back()->with(
+                'success',
+                'Pickup order accepted successfully.'
+            );
+        }
+
+        // Delivery order ke liye nearest partner search
+        $partnerFound = $assignmentService->assignNextPartner($order);
+
+        if ($partnerFound) {
+            return back()->with(
+                'success',
+                'Order accepted. Delivery partner ko order offer bhej diya gaya hai.'
+            );
+        }
+
+        return back()->with(
+            'warning',
+            'Order accepted, lekin abhi koi suitable delivery partner available nahi hai. System baad mein dobara search karega.'
+        );
     }
 
     public function reject(Request $request, Order $order)
