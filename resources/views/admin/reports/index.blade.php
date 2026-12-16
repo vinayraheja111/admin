@@ -133,9 +133,9 @@
             <tbody>
                 @forelse($dailySales as $sale)
                     <tr>
-                        <td>{{ \Carbon\Carbon::parse($sale->sale_date)->format('d M Y') }}</td>
-                        <td>{{ $sale->total_orders }}</td>
-                        <td>₹{{ number_format($sale->revenue, 2) }}</td>
+                        <td>{{ \Carbon\Carbon::parse($sale['date'])->format('d M Y') }}</td>
+                        <td>{{ $sale['total_orders'] }}</td>
+                        <td>₹{{ number_format($sale['revenue'], 2) }}</td>
                     </tr>
                 @empty
                     <tr>
@@ -167,9 +167,9 @@
             <tbody>
                 @forelse($branchSales as $sale)
                     <tr>
-                        <td>{{ $sale->branch_name }}</td>
-                        <td>{{ $sale->total_orders }}</td>
-                        <td>₹{{ number_format($sale->revenue, 2) }}</td>
+                        <td>{{ $sale['branch_name'] }}</td>
+                        <td>{{ $sale['total_orders'] }}</td>
+                        <td>₹{{ number_format($sale['revenue'], 2) }}</td>
                     </tr>
                 @empty
                     <tr>
@@ -201,9 +201,9 @@
             <tbody>
                 @forelse($paymentReport as $payment)
                     <tr>
-                        <td>{{ ucfirst($payment->payment_method ?? 'N/A') }}</td>
-                        <td>{{ $payment->total_orders }}</td>
-                        <td>₹{{ number_format($payment->revenue, 2) }}</td>
+                        <td>{{ ucfirst($payment['payment_method'] ?? 'N/A') }}</td>
+                        <td>{{ $payment['total_orders'] }}</td>
+                        <td>₹{{ number_format($payment['revenue'] ?? '0.00', 2) }}</td>
                     </tr>
                 @empty
                     <tr>

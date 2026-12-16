@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use App\Models\Branch;
+use App\Models\OrderItem;
+use DB;
 
 class ReportController extends Controller
 {
@@ -99,6 +102,37 @@ class ReportController extends Controller
             })
             ->values();
 
+        $branches = Branch::orderBy('branch_name')->get();
+
+        $cancelledOrders = $orders->where('status', 'cancelled')->count();
+
+        $dailySales = $dailyReports;
+        $branchSales = $branchReports;
+        $paymentReport = $orders
+            ->groupBy('payment_method')
+            ->map(function ($paymentOrders, $method) {
+                return [
+                    'payment_method' => $method,
+                    'total_orders' => $paymentOrders->count(),
+                    'total_amount' => $paymentOrders
+                        ->where('payment_status', 'paid')
+                        ->sum('total_amount'),
+                ];
+            })
+            ->values();
+
+            $topItems = OrderItem::select(
+                'item_name',
+                DB::raw('SUM(quantity) as total_quantity'),
+                DB::raw('SUM(total_price) as total_sales')
+            )
+            ->whereIn('order_id', $orders->pluck('id'))
+            ->groupBy('item_name')
+            ->orderByDesc('total_quantity')
+            ->take(10)
+            ->get();
+        // dd($dailySales);
+
         return view('admin.reports.index', compact(
             'startDate',
             'endDate',
@@ -110,7 +144,13 @@ class ReportController extends Controller
             'deliveryOrders',
             'pickupOrders',
             'branchReports',
-            'dailyReports'
+            'dailyReports',
+            'branches',
+            'cancelledOrders',
+            'dailySales',
+            'branchSales',
+            'paymentReport',
+            'topItems'
         ));
     }
 }

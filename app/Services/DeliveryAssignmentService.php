@@ -19,7 +19,6 @@ class DeliveryAssignmentService
         $order->loadMissing('branch');
 
         $cityId = $order->branch?->city_id;
-        echo $cityId; die;
 
         // Customer location aur branch city available honi chahiye
         if (
@@ -40,6 +39,7 @@ class DeliveryAssignmentService
             'order_id',
             $order->id
         )->pluck('delivery_partner_id');
+        // dd($attemptedPartnerIds) ; die;
 
         // Same city ke online aur available partners
         $partners = DeliveryPartner::where('city_id', $cityId)
@@ -87,14 +87,14 @@ class DeliveryAssignmentService
 
             DeliveryAssignmentAttempt::create([
                 'order_id' => $order->id,
-                'delivery_partner_id' => $partner->id,
+                'delivery_partner_id' => $partner->user_id,
                 'status' => 'offered',
                 'offered_at' => now(),
             ]);
 
             // Offer pending hai; final acceptance abhi baaki hai
             $order->update([
-                'delivery_partner_id' => $partner->id,
+                'delivery_partner_id' => $partner->user_id,
                 'delivery_status' => 'assigned',
             ]);
 
