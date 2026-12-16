@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\BranchController as OwnerBranchController;
 use App\Http\Controllers\Owner\CategoryController;
@@ -53,6 +54,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('customers', AdminCustomerController::class)->only(['index', 'show']);
         Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/settings/{group?}', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('/settings/{group}', [SettingController::class, 'update'])->name('settings.update');
     });
 
     Route::prefix('owner')->name('owner.')->middleware(['auth', 'can:access-owner'])->group(function () {

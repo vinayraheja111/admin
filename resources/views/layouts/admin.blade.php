@@ -190,31 +190,32 @@
         Delivery Partners
     </a>
 
-    <a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.index.*') ? 'active' : '' }} nav-link-custom">
+    <a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.*') ? 'active' : '' }} nav-link-custom">
         <i class="bi bi-people"></i> 
         <span>Customers</span>
     </a>
 
     <div class="menu-label">BUSINESS</div>
 
-    <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.index.*') ? 'active' : '' }} nav-link-custom">
+    <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }} nav-link-custom">
         <i class="bi bi-receipt"></i>
         <span>All Orders</span>
     </a>
 
-    <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.index.*') ? 'active' : '' }} nav-link-custom">
+    <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }} nav-link-custom">
         <i class="bi bi-credit-card"></i>
         <span>Payments</span>
     </a>
 
-    <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.index.*') ? 'active' : '' }} nav-link-custom">
+    <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }} nav-link-custom">
         <i class="bi bi-bar-chart-line"></i>
         <span>Reports & Analytics</span>
     </a>
 
     <div class="menu-label">SYSTEM</div>
 
-    <a href="#" class="nav-link-custom">
+   <a href="{{ route('admin.settings.index') }}"
+       class="nav-link-custom {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
         <i class="bi bi-gear"></i>
         <span>Settings</span>
     </a>
