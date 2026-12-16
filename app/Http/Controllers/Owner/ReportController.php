@@ -31,7 +31,7 @@ class ReportController extends Controller
         $ordersQuery = Order::whereHas('branch', function ($query) {
             $query->where('owner_id', Auth::id());
         })
-        ->whereBetween('created_at', [
+        ->whereBetween('orders.created_at', [
             $fromDate . ' 00:00:00',
             $toDate . ' 23:59:59'
         ]);
