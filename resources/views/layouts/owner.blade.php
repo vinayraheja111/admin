@@ -168,6 +168,14 @@
             <span>Menu Management</span>
         </a>
 
+        <li class="nav-item">
+            <a href="{{ route('owner.banners.index') }}"
+               class="nav-link {{ request()->routeIs('owner.banners.*') ? 'active' : '' }}">
+                <i class="fas fa-images"></i>
+                <span>Banner Management</span>
+            </a>
+        </li>
+
         <a href="{{ route('owner.orders.index') }}"
            class="{{ request()->routeIs('owner.orders.*') ? 'active' : '' }}">
             <i class="bi bi-receipt"></i>

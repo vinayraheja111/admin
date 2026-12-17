@@ -21,6 +21,7 @@ use App\Http\Controllers\Owner\ProfileController;
 use App\Http\Controllers\Owner\OrderController;
 use App\Http\Controllers\Owner\PaymentController;
 use App\Http\Controllers\Owner\ReportController;
+use App\Http\Controllers\Owner\BannerController;
 use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
 use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\HomeController;
@@ -74,6 +75,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::resource('banners', BannerController::class)->except(['show']);
     });
 
     Route::prefix('delivery')->name('delivery.')->middleware('auth')->group(function () {

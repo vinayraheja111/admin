@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'nominatim' => [
+        'user_agent' => env(
+            'NOMINATIM_USER_AGENT',
+            'DhabaApp/1.0'
+        ),
+    ],
+
 ];
