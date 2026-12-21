@@ -93,7 +93,7 @@ class LocationController extends Controller
         }
     }
 
-    
+
     public function home(Request $request)
     {
         $validated = $request->validate([
@@ -268,5 +268,64 @@ class LocationController extends Controller
             ],
         ]);
     }
+
+    
+    public function categoryProducts(Request $request, $branchId, $categoryId)
+    {
+        $branch = Branch::where('id', $branchId)
+            ->where('is_active', 1)
+            ->where('accepting_orders', 1)
+            ->first();
+
+        if (!$branch) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Branch not found or currently unavailable.',
+                'data' => null,
+            ], 404);
+        }
+
+        // Verify category belongs to selected branch
+        $category = Category::where('id', $categoryId)
+            ->where('branch_id', $branch->id)
+            ->where('is_active', 1)
+            ->first();
+
+        if (!$category) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Category not found.',
+                'data' => null,
+            ], 404);
+        }
+
+        // Fetch products of selected category and branch
+        $products = MenuItem::where('branch_id', $branch->id)
+            ->where('category_id', $category->id)
+            ->where('is_available', 1)
+            ->orderByDesc('id')
+            ->paginate(20);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Category products fetched successfully.',
+
+            'data' => [
+                'branch' => [
+                    'id' => $branch->id,
+                    'branch_name' => $branch->branch_name,
+                ],
+
+                'category' => [
+                    'id' => $category->id,
+                    'category_name' => $category->category_name,
+                    'image' => $category->image,
+                ],
+
+                'products' => $products,
+            ],
+        ]);
+    }
+
 
 }

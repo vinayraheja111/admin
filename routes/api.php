@@ -11,3 +11,4 @@ Route::get('/user', function (Request $request) {
 
 Route::get('/home', [LocationController::class, 'home'])
     ->middleware('throttle:30,1');
+Route::get('/branches/{branchId}/categories/{categoryId}/products',[LocationController::class, 'categoryProducts'])->middleware('throttle:60,1');
