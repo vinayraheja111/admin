@@ -105,6 +105,7 @@ class LocationController extends Controller
         $longitude = (float) $validated['longitude'];
 
         // Find nearest eligible branch
+        
         $distanceFormula = "
             (
                 6371 * ACOS(
@@ -138,9 +139,14 @@ class LocationController extends Controller
             ->where('accepting_orders', 1)
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
-            ->havingRaw('distance_km <= delivery_radius_km')
+            ->whereRaw("$distanceFormula <= delivery_radius_km", [
+                $latitude,
+                $longitude,
+                $latitude
+            ])
             ->orderBy('distance_km')
             ->first();
+
 
         if (!$branch) {
             return response()->json([
