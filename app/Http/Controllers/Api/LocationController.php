@@ -89,6 +89,7 @@ class LocationController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'Unable to fetch address. Please try again.',
+                'debug' => config('app.debug') ? $e->getMessage() : null,
             ], 502);
         }
     }
